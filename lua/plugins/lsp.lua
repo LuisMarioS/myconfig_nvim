@@ -1,7 +1,7 @@
 return {
     {
         "neovim/nvim-lspconfig",
-        event = { "BufReadPre", "BufNewFile" },
+        lazy = false,
         dependencies = {
             "j-hui/fidget.nvim",
             {
@@ -28,7 +28,6 @@ return {
                             check_outdated_packages = "C",
                             uninstall_package = "X",
                             cancel_install_package = "<C-c>",
-                            apply_language_filter = false,
                         },
                     },
                 },
@@ -48,7 +47,7 @@ return {
                 "williamboman/mason-lspconfig.nvim",
                 opts = {
                     ensure_installed = {
-                        "lua_ls",
+                        "lua_ls", "clangd", "pyright",
                     },
                     automatic_enable = false,
                 },
@@ -56,8 +55,14 @@ return {
         },
         config = function()
             local capabilities = require("cmp_nvim_lsp").default_capabilities()
+            require("lspconfig")
 
             require("fidget").setup({
+                progress = {
+                    display = {
+                        progress_icon = { pattern = "dots", period = 1 },
+                    },
+                },
                 notification = {
                     window = {
                         winblend = 0,
@@ -98,15 +103,31 @@ return {
             hl(0, "DiagnosticVirtualTextHint", { fg = "#61afef" })
             hl(0, "DiagnosticVirtualTextInfo", { fg = "#56b6c2" })
 
+            local function root_dir(patterns)
+                return function(bufnr, on_dir)
+                    local fname = vim.api.nvim_buf_get_name(bufnr)
+                    local root = require("lspconfig").util.root_pattern(unpack(patterns))(fname)
+                        or vim.fn.fnamemodify(fname, ":p:h")
+                    on_dir(root)
+                end
+            end
+
             vim.lsp.config("clangd", {
-                cmd = { "clangd-21", "--header-insertion=never" },
+                cmd = { "clangd", "--header-insertion=never" },
+                filetypes = { "c", "cpp", "objc", "objcpp", "cuda" },
+                root_dir = root_dir({ "compile_commands.json", "compile_flags.txt", ".clangd", ".git" }),
                 capabilities = capabilities,
             })
             vim.lsp.config("pyright", {
                 cmd = { "pyright-langserver", "--stdio" },
+                filetypes = { "python" },
+                root_dir = root_dir({ "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", ".git" }),
                 capabilities = capabilities,
             })
             vim.lsp.config("lua_ls", {
+                cmd = { "lua-language-server" },
+                filetypes = { "lua" },
+                root_dir = root_dir({ ".luarc.json", ".luarc.jsonc", ".luacheckrc", ".stylua.toml", "selene.toml", ".git" }),
                 capabilities = capabilities,
                 settings = {
                     Lua = {
@@ -129,7 +150,7 @@ return {
             vim.api.nvim_create_autocmd("LspAttach", {
                 group = vim.api.nvim_create_augroup("LspNoFormatting", { clear = true }),
                 callback = function(args)
-                    local client = vim.lsp.get_client_by_id(args.data.client_id)
+                    local client = vim.lsp.get_clients({ id = args.data.client_id })[1]
                     if client then
                         client.server_capabilities.documentFormattingProvider = false
                         client.server_capabilities.documentRangeFormattingProvider = false

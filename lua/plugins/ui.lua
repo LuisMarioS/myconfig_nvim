@@ -28,6 +28,35 @@ return {
                 options = {
                     theme = "onedark",
                 },
+                sections = {
+                    lualine_c = {
+                        { "filename", path = 1 },
+                        { "diagnostics" },
+                    },
+                    lualine_x = {
+                        {
+                            function()
+                                local clients = vim.lsp.get_clients({ bufnr = 0 })
+                                if #clients == 0 then
+                                    return ""
+                                end
+                                local names = {}
+                                for _, client in ipairs(clients) do
+                                    table.insert(names, client.name)
+                                end
+                                return table.concat(names, " ")
+                            end,
+                            icon = "",
+                        },
+                        { "progress" },
+                        { "location" },
+                    },
+                },
+                inactive_sections = {
+                    lualine_c = {
+                        { "filename", path = 1 },
+                    },
+                },
             })
         end,
     },

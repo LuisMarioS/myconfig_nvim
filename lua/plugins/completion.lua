@@ -8,6 +8,7 @@ return {
             "L3MON4D3/LuaSnip",
             "saadparwaiz1/cmp_luasnip",
             "onsails/lspkind.nvim",
+            { "rafamadriz/friendly-snippets", lazy = true },
         },
         config = function()
             local cmp = require "cmp"
@@ -16,6 +17,8 @@ return {
 
             vim.api.nvim_set_hl(0, "CmpNormal", { bg = "NONE" })
             vim.api.nvim_set_hl(0, "CmpBorder", { bg = "NONE", fg = "#3b4261" })
+
+            require("luasnip.loaders.from_vscode").lazy_load()
 
             cmp.setup({
                 snippet = {
@@ -43,7 +46,17 @@ return {
                     }),
                 },
                 mapping = cmp.mapping.preset.insert({
-                    ["<CR>"] = cmp.mapping.confirm({ select = true }),
+                    ["<CR>"] = cmp.mapping(function(fallback)
+                        if cmp.visible() then
+                            if luasnip.expandable() then
+                                luasnip.expand()
+                            else
+                                cmp.confirm({ select = true })
+                            end
+                        else
+                            fallback()
+                        end
+                    end),
                     ["<Tab>"] = cmp.mapping(function(fallback)
                         if cmp.visible() then
                             cmp.select_next_item()
