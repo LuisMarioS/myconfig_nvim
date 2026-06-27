@@ -40,9 +40,13 @@ return {
                                 if #clients == 0 then
                                     return ""
                                 end
+                                local seen = {}
                                 local names = {}
                                 for _, client in ipairs(clients) do
-                                    table.insert(names, client.name)
+                                    if not seen[client.name] then
+                                        seen[client.name] = true
+                                        table.insert(names, client.name)
+                                    end
                                 end
                                 return table.concat(names, " ")
                             end,

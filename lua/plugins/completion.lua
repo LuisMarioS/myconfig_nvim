@@ -8,7 +8,7 @@ return {
             "L3MON4D3/LuaSnip",
             "saadparwaiz1/cmp_luasnip",
             "onsails/lspkind.nvim",
-            { "rafamadriz/friendly-snippets", lazy = true },
+            "rafamadriz/friendly-snippets",
         },
         config = function()
             local cmp = require "cmp"
