@@ -18,9 +18,9 @@ opt.splitright = true
 opt.splitbelow = true
 opt.showmode = false
 opt.pumheight = 10
-opt.foldcolumn = "1"
+opt.foldcolumn = "0"
 opt.mouse = "a"
-opt.fillchars:append({ foldopen = "▾", foldclose = "▸", fold = " ", diff = "╱" })
+opt.fillchars:append({ foldopen = "▾", foldclose = "▸", foldsep = "│", fold = " ", diff = "╱" })
 
 -- Search
 opt.ignorecase = true
